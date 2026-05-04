@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buzz — The Bee Intelligence Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --honey:     #F5A623;
+  --honey-deep:#C47A0A;
+  --honey-pale:#FDE8B0;
+  --meadow:    #2D5016;
+  --meadow-mid:#4A7C2F;
+  --meadow-pale:#A8CC6E;
+  --earth:     #0D0F08;
+  --earth-mid: #161A0E;
+  --earth-warm:#1F2414;
+  --pollen:    #E8D44D;
+  --cream:     #F5F0E8;
+  --smoke:     rgba(245,240,232,0.55);
+  --data-green:#5EE87A;
+  --data-red:  #FF6B6B;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--earth);
+  color: var(--cream);
+  font-family: 'IBM Plex Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── GLOBE CANVAS ── */
+#globe-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+}
+
+.overlay-vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 20%, rgba(13,15,8,0.75) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.overlay-top {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 180px;
+  background: linear-gradient(to bottom, var(--earth) 0%, transparent 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.5rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--honey);
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nav-logo span { font-size: 1.1rem; }
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: 0.5;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.nav-links a:hover { opacity: 1; color: var(--honey); }
+
+/* ── HERO ── */
+#hero {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 6vw 10vh;
+}
+
+.hero-content { max-width: 780px; }
+
+.hero-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--honey);
+  opacity: 0.8;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.eyebrow-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--data-green);
+  box-shadow: 0 0 8px var(--data-green);
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,100%{opacity:1;} 50%{opacity:0.3;}
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--cream);
+  margin-bottom: 0.3rem;
+}
+
+.hero-title .accent { color: var(--honey); }
+.hero-title .italic { font-style: italic; font-weight: 400; }
+
+.hero-sub {
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-weight: 300;
+  color: var(--smoke);
+  line-height: 1.6;
+  margin-bottom: 3rem;
+  max-width: 560px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.stat-number {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--honey);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--smoke);
+  font-weight: 300;
+}
+
+.hero-ctas {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  padding: 0.9rem 2.5rem;
+  background: var(--honey);
+  color: var(--earth);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-weight: 400;
+}
+
+.btn-primary:hover {
+  background: var(--pollen);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  padding: 0.9rem 2.5rem;
+  background: transparent;
+  color: var(--cream);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid rgba(245,240,232,0.2);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--honey);
+  color: var(--honey);
+}
+
+/* ── SECTIONS ── */
+.section-wrap {
+  position: relative;
+  z-index: 10;
+}
+
+.section-bg {
+  background: rgba(13,15,8,0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.section-bg-meadow {
+  background: linear-gradient(180deg, rgba(13,15,8,0.92) 0%, rgba(13,25,8,0.95) 100%);
+  backdrop-filter: blur(24px);
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 7rem 5vw;
+}
+
+.section-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--honey);
+  opacity: 0.65;
+  margin-bottom: 1.2rem;
+}
+
+.section-h {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 1.5rem;
+}
+
+.section-h em { color: var(--honey); font-style: italic; }
+.section-h .gr { color: var(--meadow-pale); }
+
+.section-p {
+  font-size: 1.1rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--smoke);
+  max-width: 580px;
+}
+
+/* ── WHO IT'S FOR ── */
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1px;
+  margin-top: 4rem;
+  border: 1px solid rgba(245,166,35,0.1);
+}
+
+.sector-card {
+  padding: 2.5rem 2rem;
+  background: rgba(13,15,8,0.7);
+  border: 1px solid rgba(245,166,35,0.06);
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.sector-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--honey);
+  transform: scaleX(0);
+  transition: transform 0.35s ease;
+}
+
+.sector-card:hover { background: rgba(245,166,35,0.05); }
+.sector-card:hover::after { transform: scaleX(1); }
+
+.sector-icon { font-size: 2rem; margin-bottom: 1.2rem; display: block; }
+
+.sector-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: var(--honey-pale);
+  margin-bottom: 0.6rem;
+}
+
+.sector-desc {
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(245,240,232,0.45);
+}
+
+/* ── DASHBOARD PREVIEW ── */
+.dashboard-section {
+  padding: 6rem 0;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 4rem;
+  align-items: start;
+  margin-top: 4rem;
+}
+
+@media(max-width:900px){ .dashboard-grid{grid-template-columns:1fr;} }
+
+.dash-ui {
+  background: rgba(10,12,7,0.95);
+  border: 1px solid rgba(245,166,35,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dash-header {
+  background: rgba(245,166,35,0.08);
+  border-bottom: 1px solid rgba(245,166,35,0.12);
+  padding: 0.9rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--honey);
+  opacity: 0.8;
+  letter-spacing: 0.2em;
+}
+
+.dash-dot { width:8px;height:8px;border-radius:50%; }
+.d-red{background:#FF5F57;} .d-yellow{background:#FFBD2E;} .d-green{background:#28CA41;}
+
+.dash-body { padding: 1.5rem; }
+
+/* Colony health rows */
+.colony-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(245,166,35,0.06);
+  opacity: 0;
+  animation: row-in 0.4s ease forwards;
+}
+
+.colony-row:nth-child(1){animation-delay:0.2s}
+.colony-row:nth-child(2){animation-delay:0.4s}
+.colony-row:nth-child(3){animation-delay:0.6s}
+.colony-row:nth-child(4){animation-delay:0.8s}
+.colony-row:nth-child(5){animation-delay:1.0s}
+
+@keyframes row-in {
+  from{opacity:0;transform:translateX(-6px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+.colony-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--honey);
+  opacity: 0.6;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.colony-name {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--cream);
+  flex: 1;
+}
+
+.health-bar-wrap {
+  width: 100px;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.health-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1.5s ease;
+}
+
+.h-high { background: var(--data-green); }
+.h-mid  { background: var(--honey); }
+.h-low  { background: var(--data-red); }
+
+.health-pct {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.status-pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.s-ok  { background: rgba(94,232,122,0.15); color: var(--data-green); }
+.s-warn{ background: rgba(245,166,35,0.15); color: var(--honey); }
+.s-crit{ background: rgba(255,107,107,0.15); color: var(--data-red); }
+
+/* Mini charts */
+.mini-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin-top: 1px;
+}
+
+.mini-chart {
+  background: rgba(10,12,7,0.95);
+  border: 1px solid rgba(245,166,35,0.08);
+  padding: 1.2rem;
+}
+
+.mc-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--honey);
+  opacity: 0.55;
+  margin-bottom: 0.6rem;
+}
+
+.mc-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.4rem;
+  color: var(--cream);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.mc-delta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+}
+
+.mc-delta.up { color: var(--data-green); }
+.mc-delta.down { color: var(--data-red); }
+
+.spark {
+  width: 100%;
+  height: 32px;
+  margin-top: 0.8rem;
+}
+
+/* ── WIN-WIN-WIN ── */
+.triple-win {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  margin-top: 5rem;
+  border: 1px solid rgba(245,166,35,0.1);
+}
+
+@media(max-width:700px){ .triple-win{grid-template-columns:1fr;} }
+
+.win-card {
+  padding: 3.5rem 2.5rem;
+  position: relative;
+  border-right: 1px solid rgba(245,166,35,0.08);
+  transition: background 0.3s;
+}
+
+.win-card:last-child { border-right: none; }
+.win-card:hover { background: rgba(245,166,35,0.03); }
+
+.win-icon { font-size: 2.5rem; display: block; margin-bottom: 1.5rem; }
+
+.win-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--honey);
+  margin-bottom: 0.8rem;
+  line-height: 1.1;
+}
+
+.win-body {
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--smoke);
+}
+
+.win-metric {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--meadow-pale);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(245,166,35,0.08);
+}
+
+/* ── FEATURES ── */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 4rem;
+}
+
+.feat-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 1fr;
+  gap: 2rem;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid rgba(245,166,35,0.07);
+  align-items: start;
+  transition: all 0.25s;
+}
+
+.feat-row:hover { background: rgba(245,166,35,0.02); padding-left: 1rem; }
+
+.feat-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--honey);
+  opacity: 0.4;
+  padding-top: 0.3rem;
+}
+
+.feat-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--honey-pale);
+  margin-bottom: 0.6rem;
+  line-height: 1.2;
+}
+
+.feat-desc {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--smoke);
+}
+
+.feat-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--meadow-pale);
+  line-height: 1.6;
+  padding-top: 0.2rem;
+}
+
+/* ── ROI CALCULATOR ── */
+.roi-section {
+  background: rgba(13,25,8,0.9);
+}
+
+.roi-calc {
+  background: rgba(10,12,7,0.95);
+  border: 1px solid rgba(94,232,122,0.15);
+  padding: 3rem;
+  margin-top: 3rem;
+  max-width: 720px;
+}
+
+.roi-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--data-green);
+  opacity: 0.7;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+
+.roi-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+@media(max-width:600px){ .roi-inputs{grid-template-columns:1fr;} }
+
+.roi-input-group label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--cream);
+  opacity: 0.5;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
+.roi-input-group input,
+.roi-input-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(245,166,35,0.2);
+  color: var(--honey);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  padding: 0.7rem 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.roi-input-group input:focus,
+.roi-input-group select:focus {
+  border-color: var(--honey);
+}
+
+.roi-input-group select option { background: var(--earth-mid); }
+
+.roi-output {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: rgba(245,166,35,0.08);
+}
+
+@media(max-width:600px){ .roi-output{grid-template-columns:1fr;} }
+
+.roi-out-cell {
+  background: rgba(10,12,7,0.95);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.roi-out-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  color: var(--cream);
+  opacity: 0.4;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
+.roi-out-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.6rem;
+  color: var(--data-green);
+  line-height: 1;
+}
+
+/* ── CLOSING ── */
+.closing-section {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  z-index: 10;
+  padding: 8rem 2rem;
+}
+
+.closing-inner { max-width: 800px; }
+
+.closing-big {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 2rem;
+}
+
+.closing-big em { color: var(--honey); font-style: italic; }
+.closing-big .gr { color: var(--meadow-pale); }
+
+.closing-p {
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--smoke);
+  line-height: 1.7;
+  margin-bottom: 3rem;
+}
+
+.footer-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--honey);
+  opacity: 0.35;
+  margin-top: 5rem;
+}
+</style>
+</head>
+<body>
+
+<!-- THREE.JS GLOBE -->
+<canvas id="globe-canvas"></canvas>
+<div class="overlay-vignette"></div>
+<div class="overlay-top"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>⬡</span> BUZZ
+  </div>
+  <ul class="nav-links">
+    <li><a href="#platform">Platform</a></li>
+    <li><a href="#who">Industries</a></li>
+    <li><a href="#roi">ROI</a></li>
+    <li><a href="#mission">Mission</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-dot"></div>
+      Live Colony Data · 47 Countries · 2.3M Hives Monitored
+    </div>
+    <h1 class="hero-title">
+      The world's first<br>
+      <span class="accent italic">bee intelligence</span><br>
+      platform.
+    </h1>
+    <p class="hero-sub">
+      Real-time colony health. Pollination analytics. Economic impact dashboards. Built for every enterprise that depends on — or has the power to protect — the world's most important insect.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-number">$577B</span>
+        <span class="stat-label">Annual crop value dependent on bees</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">40%</span>
+        <span class="stat-label">Of wild bee species at risk of extinction</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">3×</span>
+        <span class="stat-label">ROI from optimized pollination contracts</span>
+      </div>
+    </div>
+    <div class="hero-ctas">
+      <button class="btn-primary">Request Demo</button>
+      <button class="btn-ghost">View Live Data</button>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section id="who" class="section-wrap section-bg">
+  <div class="inner">
+    <p class="section-tag">Industries We Serve</p>
+    <h2 class="section-h">Every enterprise in the<br><em>bee economy</em> belongs here.</h2>
+    <p class="section-p">From commercial apiaries to global food producers — if bees touch your business, Buzz gives you the data to protect them and profit from it.</p>
+
+    <div class="sectors-grid">
+      <div class="sector-card">
+        <span class="sector-icon">🍯</span>
+        <h3 class="sector-name">Commercial Apiaries</h3>
+        <p class="sector-desc">Real-time hive health monitoring. Predictive colony collapse alerts. Optimize your operations before losses occur.</p>
+      </div>
+      <div class="sector-card">
+        <span class="sector-icon">🌾</span>
+        <h3 class="sector-name">Agriculture & Farming</h3>
+        <p class="sector-desc">Know exactly which crops need pollination support, when, and from which colonies. Yield optimization through precision data.</p>
+      </div>
+      <div class="sector-card">
+        <span class="sector-icon">🌿</span>
+        <h3 class="sector-name">Food & Beverage</h3>
+        <p class="sector-desc">Supply chain transparency. Know the health of every hive behind every ingredient. Traceability from flower to shelf.</p>
+      </div>
+      <div class="sector-card">
+        <span class="sector-icon">🧪</span>
+        <h3 class="sector-name">AgTech & Research</h3>
+        <p class="sector-desc">Access the world's largest bee health dataset. Track pesticide impact. Publish with confidence. Accelerate conservation science.</p>
+      </div>
+      <div class="sector-card">
+        <span class="sector-icon">🏛️</span>
+        <h3 class="sector-name">Government & Policy</h3>
+        <p class="sector-desc">Pollinator health indices by region. Evidence-based pesticide regulation. Conservation impact reporting for public programs.</p>
+      </div>
+      <div class="sector-card">
+        <span class="sector-icon">🌍</span>
+        <h3 class="sector-name">Conservation NGOs</h3>
+        <p class="sector-desc">Track restoration impact in real time. Connect corporate partners to verified habitat projects. Measure what matters.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="platform" class="section-wrap section-bg-meadow">
+  <div class="inner dashboard-section">
+    <p class="section-tag">The Platform</p>
+    <h2 class="section-h">Colony intelligence,<br><span class="gr">alive in real time.</span></h2>
+
+    <div class="dashboard-grid">
+      <div>
+        <p class="section-p">Every hive in your network sends continuous health data — temperature, acoustics, weight, activity. Buzz transforms raw signals into decisions you can act on today.</p>
+        <br>
+        <p class="section-p">Predictive alerts arrive before collapse happens. Economic impact is calculated automatically. Your bees communicate — Buzz translates.</p>
+      </div>
+
+      <div>
+        <div class="dash-ui">
+          <div class="dash-header">
+            <div class="dash-dot d-red"></div>
+            <div class="dash-dot d-yellow"></div>
+            <div class="dash-dot d-green"></div>
+            &nbsp; BUZZ COLONY MONITOR · LIVE
+          </div>
+          <div class="dash-body">
+            <div class="colony-row">
+              <span class="colony-id">HV-0041</span>
+              <span class="colony-name">Meadow Ridge North</span>
+              <div class="health-bar-wrap"><div class="health-bar h-high" style="width:92%"></div></div>
+              <span class="health-pct" style="color:var(--data-green)">92%</span>
+              <span class="status-pill s-ok">HEALTHY</span>
+            </div>
+            <div class="colony-row">
+              <span class="colony-id">HV-0067</span>
+              <span class="colony-name">Valley Floor Apiary</span>
+              <div class="health-bar-wrap"><div class="health-bar h-high" style="width:87%"></div></div>
+              <span class="health-pct" style="color:var(--data-green)">87%</span>
+              <span class="status-pill s-ok">HEALTHY</span>
+            </div>
+            <div class="colony-row">
+              <span class="colony-id">HV-0112</span>
+              <span class="colony-name">East Orchard Block C</span>
+              <div class="health-bar-wrap"><div class="health-bar h-mid" style="width:61%"></div></div>
+              <span class="health-pct" style="color:var(--honey)">61%</span>
+              <span class="status-pill s-warn">MONITOR</span>
+            </div>
+            <div class="colony-row">
+              <span class="colony-id">HV-0089</span>
+              <span class="colony-name">Hillside Reserve 2</span>
+              <div class="health-bar-wrap"><div class="health-bar h-low" style="width:28%"></div></div>
+              <span class="health-pct" style="color:var(--data-red)">28%</span>
+              <span class="status-pill s-crit">CRITICAL</span>
+            </div>
+            <div class="colony-row" style="border:none">
+              <span class="colony-id">HV-0205</span>
+              <span class="colony-name">Wildflower Corridor</span>
+              <div class="health-bar-wrap"><div class="health-bar h-high" style="width:95%"></div></div>
+              <span class="health-pct" style="color:var(--data-green)">95%</span>
+              <span class="status-pill s-ok">HEALTHY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-charts">
+          <div class="mini-chart">
+            <p class="mc-label">Colonies Active</p>
+            <p class="mc-value">2,341</p>
+            <p class="mc-delta up">↑ 4.2% this week</p>
+            <svg class="spark" viewBox="0 0 100 32">
+              <polyline points="0,28 15,22 28,25 40,18 52,20 65,12 78,15 90,8 100,10"
+                fill="none" stroke="rgba(94,232,122,0.6)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="mini-chart">
+            <p class="mc-label">Avg Health Score</p>
+            <p class="mc-value">78.4</p>
+            <p class="mc-delta down">↓ 1.1% vs last month</p>
+            <svg class="spark" viewBox="0 0 100 32">
+              <polyline points="0,10 15,12 28,9 40,14 52,13 65,16 78,18 90,20 100,22"
+                fill="none" stroke="rgba(245,166,35,0.6)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="mini-chart">
+            <p class="mc-label">Alerts Today</p>
+            <p class="mc-value" style="color:var(--data-red)">7</p>
+            <p class="mc-delta up">↓ 3 resolved</p>
+            <svg class="spark" viewBox="0 0 100 32">
+              <polyline points="0,15 15,18 28,12 40,20 52,8 65,14 78,10 90,16 100,12"
+                fill="none" stroke="rgba(255,107,107,0.6)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="mini-chart">
+            <p class="mc-label">Yield Uplift</p>
+            <p class="mc-value" style="color:var(--meadow-pale)">+31%</p>
+            <p class="mc-delta up" style="color:var(--meadow-pale)">vs unmonitored baseline</p>
+            <svg class="spark" viewBox="0 0 100 32">
+              <polyline points="0,28 15,25 28,22 40,20 52,17 65,14 78,10 90,8 100,5"
+                fill="none" stroke="rgba(168,204,110,0.6)" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section-wrap section-bg">
+  <div class="inner">
+    <p class="section-tag">Core Features</p>
+    <h2 class="section-h">Built for the full<br><em>bee economy.</em></h2>
+
+    <div class="features-list">
+      <div class="feat-row">
+        <span class="feat-num">01</span>
+        <div>
+          <h3 class="feat-name">Colony Health Intelligence</h3>
+          <p class="feat-desc">Continuous acoustic, thermal, and weight monitoring. AI detects early stress signals — varroa mite load, queen failure, pesticide exposure — up to 3 weeks before visible symptoms.</p>
+        </div>
+        <div class="feat-value">→ Reduce colony loss by up to 60%<br>→ Early intervention saves avg. $800/hive<br>→ Acoustic fingerprinting per colony</div>
+      </div>
+      <div class="feat-row">
+        <span class="feat-num">02</span>
+        <div>
+          <h3 class="feat-name">Pollination Optimization Engine</h3>
+          <p class="feat-desc">Match crop bloom windows to colony strength and proximity. Dynamic scheduling that maximizes pollination coverage and eliminates guesswork from placement decisions.</p>
+        </div>
+        <div class="feat-value">→ +31% average yield uplift<br>→ Reduce pollination contract waste<br>→ Real-time bloom + weather sync</div>
+      </div>
+      <div class="feat-row">
+        <span class="feat-num">03</span>
+        <div>
+          <h3 class="feat-name">Pesticide Impact Mapping</h3>
+          <p class="feat-desc">Correlate pesticide application data with colony health in your region. Show farmers the direct yield cost of colony stress. Transform the conversation from compliance to economics.</p>
+        </div>
+        <div class="feat-value">→ Quantify pesticide cost in $ not %<br>→ Identify safe application windows<br>→ Regulatory reporting built in</div>
+      </div>
+      <div class="feat-row">
+        <span class="feat-num">04</span>
+        <div>
+          <h3 class="feat-name">Supply Chain Transparency</h3>
+          <p class="feat-desc">For food & beverage enterprises: trace every honey lot to source hive health scores. Verify pollination provenance for premium crop contracts. Bee-health certification on demand.</p>
+        </div>
+        <div class="feat-value">→ End-to-end lot traceability<br>→ Health-certified sourcing<br>→ ESG reporting ready</div>
+      </div>
+      <div class="feat-row" style="border:none">
+        <span class="feat-num">05</span>
+        <div>
+          <h3 class="feat-name">Conservation Credit Engine</h3>
+          <p class="feat-desc">Enterprises earn verified conservation credits for habitat improvements, pesticide reductions, and colony health gains. Tradeable. Auditable. Backed by real hive data — not promises.</p>
+        </div>
+        <div class="feat-value">→ Verified biodiversity credits<br>→ Connect to corporate ESG goals<br>→ Fund restoration at source</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE LIVE EXPERIENCE -->
+<section id="experience" class="section-wrap" style="background:rgba(8,10,5,0.97);border-top:1px solid rgba(245,166,35,0.1);border-bottom:1px solid rgba(245,166,35,0.1);">
+<style>
+/* ── EXPERIENCE STYLES ── */
+.exp-outer { max-width:1200px; margin:0 auto; padding:7rem 5vw; }
+
+.exp-intro { text-align:center; margin-bottom:5rem; }
+.exp-intro .section-tag { justify-content:center; display:flex; }
+
+.exp-scene {
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:0;
+  border:1px solid rgba(245,166,35,0.15);
+  min-height:560px;
+  position:relative;
+  overflow:hidden;
+}
+@media(max-width:860px){ .exp-scene{ grid-template-columns:1fr; } }
+
+/* LEFT — persona / step nav */
+.exp-sidebar {
+  background:rgba(10,12,7,0.98);
+  border-right:1px solid rgba(245,166,35,0.1);
+  display:flex;
+  flex-direction:column;
+}
+
+.exp-persona {
+  padding:2rem;
+  border-bottom:1px solid rgba(245,166,35,0.08);
+}
+
+.persona-avatar {
+  width:48px; height:48px;
+  border-radius:50%;
+  background: linear-gradient(135deg, #4A7C2F, #2D5016);
+  border:2px solid rgba(245,166,35,0.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem;
+  margin-bottom:1rem;
+}
+
+.persona-name {
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  color:var(--honey-pale);
+  margin-bottom:0.2rem;
+}
+
+.persona-role {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;
+  letter-spacing:0.2em;
+  color:var(--smoke);
+  text-transform:uppercase;
+}
+
+.exp-steps {
+  padding:1.5rem 0;
+  flex:1;
+}
+
+.exp-step-btn {
+  width:100%;
+  padding:1rem 2rem;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  transition:all 0.2s;
+  border-left:2px solid transparent;
+  position:relative;
+}
+
+.exp-step-btn:hover { background:rgba(245,166,35,0.04); }
+.exp-step-btn.active {
+  background:rgba(245,166,35,0.06);
+  border-left-color:var(--honey);
+}
+
+.step-num {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;
+  color:var(--honey);
+  opacity:0.4;
+  width:20px;
+  flex-shrink:0;
+}
+.exp-step-btn.active .step-num { opacity:1; }
+.exp-step-btn.done .step-num { color:var(--data-green); opacity:0.8; }
+
+.step-label {
+  font-size:0.82rem;
+  color:rgba(245,240,232,0.45);
+  line-height:1.3;
+  font-weight:300;
+}
+.exp-step-btn.active .step-label { color:var(--cream); }
+.exp-step-btn.done .step-label { color:rgba(94,232,122,0.6); }
+
+.step-check {
+  margin-left:auto;
+  font-size:0.7rem;
+  color:var(--data-green);
+  opacity:0;
+  transition:opacity 0.3s;
+}
+.exp-step-btn.done .step-check { opacity:1; }
+
+.exp-progress-bar {
+  height:2px;
+  background:rgba(245,166,35,0.08);
+  margin:0 2rem 1.5rem;
+  border-radius:1px;
+  overflow:hidden;
+}
+.exp-progress-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--honey-deep),var(--honey));
+  border-radius:1px;
+  transition:width 0.5s ease;
+}
+
+/* RIGHT — main content pane */
+.exp-main {
+  position:relative;
+  background:rgba(12,14,9,0.99);
+  overflow:hidden;
+}
+
+.exp-panel {
+  position:absolute;
+  inset:0;
+  padding:2.5rem;
+  opacity:0;
+  transform:translateX(16px);
+  transition:all 0.4s ease;
+  pointer-events:none;
+  overflow-y:auto;
+}
+
+.exp-panel.active {
+  opacity:1;
+  transform:translateX(0);
+  pointer-events:all;
+}
+
+/* Panel header */
+.panel-header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom:1.8rem;
+  flex-wrap:wrap;
+  gap:1rem;
+}
+
+.panel-title {
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;
+  color:var(--cream);
+  line-height:1.2;
+}
+
+.panel-title em { color:var(--honey); font-style:italic; }
+
+.panel-badge {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;
+  letter-spacing:0.2em;
+  padding:0.3rem 0.8rem;
+  border-radius:2px;
+  white-space:nowrap;
+}
+.pb-alert { background:rgba(255,107,107,0.15); color:var(--data-red); border:1px solid rgba(255,107,107,0.2); }
+.pb-live  { background:rgba(94,232,122,0.12); color:var(--data-green); border:1px solid rgba(94,232,122,0.2); }
+.pb-action{ background:rgba(245,166,35,0.12); color:var(--honey); border:1px solid rgba(245,166,35,0.2); }
+.pb-result{ background:rgba(168,204,110,0.12); color:var(--meadow-pale); border:1px solid rgba(168,204,110,0.2); }
+
+.panel-narrative {
+  font-size:0.9rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--smoke);
+  line-height:1.6;
+  margin-bottom:1.8rem;
+  padding-left:1rem;
+  border-left:2px solid rgba(245,166,35,0.2);
+}
+
+/* Alert notification */
+.alert-toast {
+  background:rgba(255,107,107,0.08);
+  border:1px solid rgba(255,107,107,0.25);
+  border-left:3px solid var(--data-red);
+  padding:1rem 1.2rem;
+  margin-bottom:1.5rem;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  animation:toast-in 0.5s ease;
+}
+@keyframes toast-in {
+  from{transform:translateY(-8px);opacity:0;}
+  to{transform:translateY(0);opacity:1;}
+}
+.toast-icon { font-size:1.2rem; flex-shrink:0; }
+.toast-text { flex:1; }
+.toast-title {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:0.15em;
+  color:var(--data-red);
+  margin-bottom:0.2rem;
+}
+.toast-body {
+  font-size:0.82rem;
+  color:var(--smoke);
+  font-weight:300;
+}
+.toast-time {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.58rem;
+  color:rgba(255,107,107,0.5);
+  flex-shrink:0;
+}
+
+/* Hive detail card */
+.hive-detail {
+  background:rgba(10,12,7,0.95);
+  border:1px solid rgba(245,166,35,0.12);
+  margin-bottom:1.2rem;
+  overflow:hidden;
+}
+
+.hive-detail-header {
+  background:rgba(245,166,35,0.06);
+  border-bottom:1px solid rgba(245,166,35,0.1);
+  padding:0.8rem 1.2rem;
+  display:flex;
+  align-items:center;
+  gap:0.8rem;
+}
+
+.hive-id-tag {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;
+  letter-spacing:0.2em;
+  color:var(--honey);
+}
+
+.hive-name-tag {
+  font-size:0.85rem;
+  color:var(--cream);
+  font-weight:400;
+}
+
+.hive-detail-body {
+  padding:1.2rem;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1rem;
+}
+@media(max-width:600px){ .hive-detail-body{grid-template-columns:1fr 1fr;} }
+
+.hive-metric {
+  display:flex;
+  flex-direction:column;
+  gap:0.3rem;
+}
+
+.hm-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.55rem;
+  letter-spacing:0.2em;
+  color:var(--smoke);
+  text-transform:uppercase;
+}
+
+.hm-value {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:1.1rem;
+  line-height:1;
+}
+
+.hm-sub {
+  font-size:0.7rem;
+  color:var(--smoke);
+  font-weight:300;
+}
+
+/* Waveform viz */
+.waveform {
+  padding:1rem 1.2rem;
+  border-top:1px solid rgba(245,166,35,0.06);
+  background:rgba(8,10,5,0.5);
+}
+
+.wf-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.55rem;
+  letter-spacing:0.2em;
+  color:var(--honey);
+  opacity:0.5;
+  margin-bottom:0.6rem;
+  text-transform:uppercase;
+}
+
+/* AI insight box */
+.ai-insight {
+  background:rgba(245,166,35,0.04);
+  border:1px solid rgba(245,166,35,0.15);
+  border-left:3px solid var(--honey);
+  padding:1.2rem;
+  margin-bottom:1.5rem;
+}
+
+.ai-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.58rem;
+  letter-spacing:0.3em;
+  color:var(--honey);
+  opacity:0.65;
+  margin-bottom:0.6rem;
+  text-transform:uppercase;
+}
+
+.ai-text {
+  font-size:0.88rem;
+  line-height:1.6;
+  color:var(--cream);
+  font-weight:300;
+}
+
+.ai-text strong { color:var(--honey); font-weight:500; }
+
+/* Action buttons */
+.action-row {
+  display:flex;
+  gap:0.8rem;
+  flex-wrap:wrap;
+  margin-top:1.5rem;
+}
+
+.act-btn {
+  padding:0.7rem 1.4rem;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  border:none;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+
+.act-btn-primary {
+  background:var(--honey);
+  color:var(--earth);
+}
+.act-btn-primary:hover { background:var(--pollen); transform:translateY(-1px); }
+
+.act-btn-ghost {
+  background:transparent;
+  color:var(--cream);
+  border:1px solid rgba(245,240,232,0.15);
+}
+.act-btn-ghost:hover { border-color:var(--honey); color:var(--honey); }
+
+/* Beekeeper map */
+.beekeeper-map {
+  background:rgba(10,15,8,0.95);
+  border:1px solid rgba(94,232,122,0.12);
+  padding:1.5rem;
+  margin-bottom:1.5rem;
+}
+
+.bk-title {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.62rem;
+  letter-spacing:0.25em;
+  color:var(--data-green);
+  opacity:0.7;
+  margin-bottom:1.2rem;
+  text-transform:uppercase;
+}
+
+.bk-row {
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  padding:0.7rem 0;
+  border-bottom:1px solid rgba(94,232,122,0.05);
+  opacity:0;
+  animation:row-slide 0.4s ease forwards;
+}
+.bk-row:nth-child(2){animation-delay:0.1s}
+.bk-row:nth-child(3){animation-delay:0.2s}
+.bk-row:nth-child(4){animation-delay:0.3s}
+
+@keyframes row-slide {
+  from{opacity:0;transform:translateX(-6px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+.bk-dot {
+  width:8px; height:8px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+.bk-name { font-size:0.85rem; color:var(--cream); flex:1; }
+.bk-dist {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.65rem;
+  color:var(--smoke);
+}
+.bk-avail {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;
+  padding:0.2rem 0.5rem;
+  border-radius:2px;
+}
+.av-now { background:rgba(94,232,122,0.12); color:var(--data-green); }
+.av-soon{ background:rgba(245,166,35,0.12); color:var(--honey); }
+
+/* Outcome card */
+.outcome-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:rgba(245,166,35,0.08);
+  margin-bottom:1.5rem;
+}
+
+.outcome-cell {
+  background:rgba(10,12,7,0.95);
+  padding:1.5rem;
+  text-align:center;
+}
+
+.oc-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.55rem;
+  letter-spacing:0.2em;
+  color:var(--smoke);
+  text-transform:uppercase;
+  margin-bottom:0.5rem;
+}
+
+.oc-before {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.9rem;
+  color:var(--data-red);
+  text-decoration:line-through;
+  opacity:0.6;
+  margin-bottom:0.3rem;
+}
+
+.oc-after {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:1.5rem;
+  color:var(--data-green);
+  line-height:1;
+  margin-bottom:0.3rem;
+}
+
+.oc-sub {
+  font-size:0.72rem;
+  color:var(--smoke);
+  font-weight:300;
+}
+
+/* Testimonial */
+.testimonial {
+  background:rgba(45,80,22,0.12);
+  border:1px solid rgba(168,204,110,0.15);
+  border-left:3px solid var(--meadow-pale);
+  padding:1.5rem;
+  margin-bottom:1.5rem;
+}
+
+.testi-text {
+  font-family:'Playfair Display',serif;
+  font-size:1.05rem;
+  font-style:italic;
+  color:var(--cream);
+  line-height:1.6;
+  margin-bottom:1rem;
+}
+
+.testi-attr {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.6rem;
+  letter-spacing:0.2em;
+  color:var(--meadow-pale);
+  opacity:0.7;
+}
+
+/* Next step CTA */
+.panel-next {
+  display:flex;
+  justify-content:flex-end;
+  margin-top:2rem;
+  padding-top:1.5rem;
+  border-top:1px solid rgba(245,166,35,0.07);
+}
+
+.next-btn {
+  padding:0.75rem 2rem;
+  background:rgba(245,166,35,0.1);
+  border:1px solid rgba(245,166,35,0.25);
+  color:var(--honey);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;
+  align-items:center;
+  gap:0.6rem;
+}
+
+.next-btn:hover {
+  background:rgba(245,166,35,0.18);
+  border-color:var(--honey);
+  transform:translateX(2px);
+}
+
+.next-btn.finish {
+  background:var(--honey);
+  color:var(--earth);
+}
+.next-btn.finish:hover { background:var(--pollen); }
+</style>
+
+<div class="exp-outer">
+  <div class="exp-intro">
+    <p class="section-tag">Live Experience</p>
+    <h2 class="section-h" style="text-align:center;">Meet Sarah.<br><em>Watch Buzz work.</em></h2>
+    <p class="section-p" style="margin:1rem auto 0;text-align:center;">Sarah manages 847 hives across three farms in the Willamette Valley. Walk through her morning — and feel what the platform does before you ever touch a demo.</p>
+  </div>
+
+  <div class="exp-scene">
+    <!-- SIDEBAR -->
+    <div class="exp-sidebar">
+      <div class="exp-persona">
+        <div class="persona-avatar">🧑‍🌾</div>
+        <p class="persona-name">Sarah Okonkwo</p>
+        <p class="persona-role">Head Apiarist · Valley Ridge Farms · 847 Hives</p>
+      </div>
+
+      <div class="exp-steps">
+        <div class="exp-progress-bar">
+          <div class="exp-progress-fill" id="exp-progress" style="width:20%"></div>
+        </div>
+        <button class="exp-step-btn active" onclick="goStep(0)" id="sbtn-0">
+          <span class="step-num">01</span>
+          <span class="step-label">Alert arrives<br>at 6:47am</span>
+          <span class="step-check">✓</span>
+        </button>
+        <button class="exp-step-btn" onclick="goStep(1)" id="sbtn-1">
+          <span class="step-num">02</span>
+          <span class="step-label">Investigate<br>the hive data</span>
+          <span class="step-check">✓</span>
+        </button>
+        <button class="exp-step-btn" onclick="goStep(2)" id="sbtn-2">
+          <span class="step-num">03</span>
+          <span class="step-label">Buzz AI<br>diagnosis</span>
+          <span class="step-check">✓</span>
+        </button>
+        <button class="exp-step-btn" onclick="goStep(3)" id="sbtn-3">
+          <span class="step-num">04</span>
+          <span class="step-label">Deploy a<br>response</span>
+          <span class="step-check">✓</span>
+        </button>
+        <button class="exp-step-btn" onclick="goStep(4)" id="sbtn-4">
+          <span class="step-num">05</span>
+          <span class="step-label">See the<br>outcome</span>
+          <span class="step-check">✓</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN PANE -->
+    <div class="exp-main">
+
+      <!-- STEP 0: The Alert -->
+      <div class="exp-panel active" id="panel-0">
+        <div class="panel-header">
+          <h3 class="panel-title">The alert arrives at <em>6:47am.</em></h3>
+          <span class="panel-badge pb-alert">⚠ CRITICAL ALERT</span>
+        </div>
+        <p class="panel-narrative">"Sarah's making coffee. Her phone buzzes. Not a normal notification — the specific haptic pattern she configured for Buzz's critical tier. She's been using the platform for eight months. She knows this one matters."</p>
+
+        <div class="alert-toast">
+          <div class="toast-icon">🚨</div>
+          <div class="toast-text">
+            <p class="toast-title">CRITICAL — COLONY COLLAPSE RISK DETECTED</p>
+            <p class="toast-body">HV-0089 · Hillside Reserve 2 · Acoustic signature indicates queen distress. Weight loss 340g in 18hrs. Temperature drop detected. Estimated 72-hour window before critical loss.</p>
+          </div>
+          <span class="toast-time">06:47</span>
+        </div>
+
+        <div class="alert-toast" style="border-left-color:var(--honey);background:rgba(245,166,35,0.05);animation-delay:0.3s">
+          <div class="toast-icon">📊</div>
+          <div class="toast-text">
+            <p class="toast-title" style="color:var(--honey)">EARLY WARNING — MONITOR</p>
+            <p class="toast-body">HV-0112 · East Orchard Block C · Varroa mite acoustic indicators elevated. Not yet critical. Recommend inspection within 5 days.</p>
+          </div>
+          <span class="toast-time" style="color:rgba(245,166,35,0.5)">06:47</span>
+        </div>
+
+        <p style="font-size:0.82rem;font-weight:300;color:var(--smoke);line-height:1.6;margin-bottom:0.5rem;">Without Buzz, Sarah would have walked Hillside Reserve 2 on her Friday inspection — <strong style="color:var(--data-red)">4 days from now.</strong> The colony would already be lost.</p>
+        <p style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--honey);opacity:0.6;">Buzz detected this <strong style="opacity:1;">19 days</strong> before any visible symptoms. The window is open. She can act.</p>
+
+        <div class="panel-next">
+          <button class="next-btn" onclick="goStep(1)">Investigate the data →</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: Investigate -->
+      <div class="exp-panel" id="panel-1">
+        <div class="panel-header">
+          <h3 class="panel-title">She opens <em>HV-0089.</em></h3>
+          <span class="panel-badge pb-live">● LIVE DATA</span>
+        </div>
+        <p class="panel-narrative">"One tap. The full colony profile opens. This is 72 hours of continuous data — acoustic, thermal, weight — all rendered into a single picture of what's happening inside that hive."</p>
+
+        <div class="hive-detail">
+          <div class="hive-detail-header">
+            <span class="hive-id-tag">HV-0089</span>
+            <span class="hive-name-tag">Hillside Reserve 2 — Willamette Valley, OR</span>
+            <span class="status-pill s-crit" style="margin-left:auto">CRITICAL</span>
+          </div>
+          <div class="hive-detail-body">
+            <div class="hive-metric">
+              <span class="hm-label">Health Score</span>
+              <span class="hm-value" style="color:var(--data-red)">28%</span>
+              <span class="hm-sub">↓ from 81% (14 days ago)</span>
+            </div>
+            <div class="hive-metric">
+              <span class="hm-label">Weight Loss</span>
+              <span class="hm-value" style="color:var(--honey)">−340g</span>
+              <span class="hm-sub">in last 18 hours</span>
+            </div>
+            <div class="hive-metric">
+              <span class="hm-label">Temp Deviation</span>
+              <span class="hm-value" style="color:var(--honey)">−2.4°C</span>
+              <span class="hm-sub">below cluster norm</span>
+            </div>
+            <div class="hive-metric">
+              <span class="hm-label">Acoustic Index</span>
+              <span class="hm-value" style="color:var(--data-red)">0.12</span>
+              <span class="hm-sub">Queen distress freq.</span>
+            </div>
+          </div>
+          <div class="waveform">
+            <p class="wf-label">Acoustic signature — last 72hrs (normal vs. detected)</p>
+            <svg viewBox="0 0 400 48" width="100%" style="display:block;">
+              <!-- Normal baseline -->
+              <polyline points="0,24 20,22 40,25 60,23 80,24 100,22 120,25 140,23 160,24"
+                fill="none" stroke="rgba(94,232,122,0.3)" stroke-width="1.2"/>
+              <!-- Distress signal -->
+              <polyline points="160,24 180,18 200,30 210,10 220,38 232,8 244,40 256,6 268,42 280,4 292,36 304,8 316,38 328,10 340,34 352,12 364,30 376,14 400,26"
+                fill="none" stroke="rgba(255,107,107,0.8)" stroke-width="1.5"/>
+              <line x1="160" y1="0" x2="160" y2="48" stroke="rgba(245,166,35,0.4)" stroke-width="1" stroke-dasharray="2,2"/>
+              <text x="162" y="10" fill="rgba(245,166,35,0.6)" font-size="6" font-family="monospace">DEVIATION BEGINS</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel-next">
+          <button class="next-btn" onclick="goStep(2)">Get AI diagnosis →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: AI Diagnosis -->
+      <div class="exp-panel" id="panel-2">
+        <div class="panel-header">
+          <h3 class="panel-title">Buzz reads the <em>signals.</em></h3>
+          <span class="panel-badge pb-action">⬡ BUZZ AI</span>
+        </div>
+        <p class="panel-narrative">"Sarah taps 'Analyze.' The AI cross-references eight months of this colony's acoustic history, regional weather patterns, nearby pesticide application reports, and 2.3 million hive-hours of training data. This takes four seconds."</p>
+
+        <div class="ai-insight">
+          <p class="ai-label">⬡ Buzz Intelligence · HV-0089 Analysis</p>
+          <p class="ai-text">
+            <strong>Primary diagnosis: Queen distress, probable supersedure in progress.</strong> The acoustic signature matches a 94% probability of a failing queen attempting replacement. This is not yet colony collapse — but without intervention, the transition will fail and population will enter terminal decline within <strong>6–10 days.</strong>
+            <br><br>
+            <strong>Contributing factor:</strong> Pesticide drift detected from neighboring parcel (applied 3 days ago). Cross-reference with HV-0041 and HV-0067 — both colonies within 800m show no impact, suggesting HV-0089's existing queen stress predated exposure.
+            <br><br>
+            <strong>Recommended action:</strong> Emergency queen introduction or emergency cell transplant within 48 hours. Colony strength remains sufficient to accept a new queen if acted on today.
+          </p>
+        </div>
+
+        <div class="ai-insight" style="border-left-color:var(--honey);background:rgba(245,166,35,0.03);">
+          <p class="ai-label" style="color:var(--honey);">⬡ Economic Impact · If No Action Taken</p>
+          <p class="ai-text" style="font-size:0.82rem;">
+            Colony value: <strong>~$800</strong> · Lost pollination output this season: <strong>~$2,200</strong> · Replacement cost + delay: <strong>~$1,400</strong><br>
+            <strong style="color:var(--data-red);">Total unmitigated loss: ~$4,400</strong>
+          </p>
+        </div>
+
+        <div class="panel-next">
+          <button class="next-btn" onclick="goStep(3)">Deploy a response →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Deploy Response -->
+      <div class="exp-panel" id="panel-3">
+        <div class="panel-header">
+          <h3 class="panel-title">Sarah deploys a <em>response.</em></h3>
+          <span class="panel-badge pb-action">↗ ACTION</span>
+        </div>
+        <p class="panel-narrative">"She doesn't have a spare queen on hand. Buzz already knows this — it's checked her inventory log. It's already surfaced the three nearest certified suppliers with available mated queens, ranked by distance and compatibility rating."</p>
+
+        <div class="beekeeper-map">
+          <p class="bk-title">▸ Nearest Queen Suppliers — Matched to HV-0089 genetics</p>
+          <div class="bk-row">
+            <div class="bk-dot" style="background:var(--data-green);box-shadow:0 0 6px var(--data-green)"></div>
+            <span class="bk-name">Cascade Apiaries — Certified Carniolan</span>
+            <span class="bk-dist">4.2 mi</span>
+            <span class="bk-avail av-now">SAME DAY</span>
+          </div>
+          <div class="bk-row">
+            <div class="bk-dot" style="background:var(--honey)"></div>
+            <span class="bk-name">Meadow Creek Queens — Italian × Carniolan</span>
+            <span class="bk-dist">11.8 mi</span>
+            <span class="bk-avail av-now">SAME DAY</span>
+          </div>
+          <div class="bk-row">
+            <div class="bk-dot" style="background:var(--honey);opacity:0.5"></div>
+            <span class="bk-name">Blue Ridge Bees — VSH Hybrid</span>
+            <span class="bk-dist">23.1 mi</span>
+            <span class="bk-avail av-soon">TOMORROW</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="act-btn act-btn-primary" onclick="this.textContent='✓ Order Sent';this.style.background='var(--data-green)';this.style.color='var(--earth)'">Order from Cascade Apiaries</button>
+          <button class="act-btn act-btn-ghost" onclick="this.textContent='✓ Scheduled';this.style.borderColor='var(--data-green)';this.style.color='var(--data-green)'">Schedule Hive Visit Today</button>
+          <button class="act-btn act-btn-ghost" onclick="this.textContent='✓ Logged';this.style.borderColor='var(--meadow-pale)';this.style.color='var(--meadow-pale)'">Log Intervention</button>
+        </div>
+
+        <p style="font-size:0.78rem;color:var(--smoke);font-weight:300;margin-top:1.2rem;font-style:italic;">All actions are automatically logged to the colony timeline. The intervention record will be included in Sarah's ESG impact report at end of quarter.</p>
+
+        <div class="panel-next">
+          <button class="next-btn" onclick="goStep(4)">See the outcome →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Outcome -->
+      <div class="exp-panel" id="panel-4">
+        <div class="panel-header">
+          <h3 class="panel-title">Fourteen days <em>later.</em></h3>
+          <span class="panel-badge pb-result">✓ RESOLVED</span>
+        </div>
+        <p class="panel-narrative">"The new queen was accepted. The colony is rebuilding. What would have been a total loss became a success story — with a paper trail, an economic record, and a data point that makes the next intervention smarter."</p>
+
+        <div class="outcome-grid">
+          <div class="outcome-cell">
+            <p class="oc-label">Colony Health Score</p>
+            <p class="oc-before">28%</p>
+            <p class="oc-after">71%</p>
+            <p class="oc-sub">Rebuilding normally</p>
+          </div>
+          <div class="outcome-cell">
+            <p class="oc-label">Economic Loss Prevented</p>
+            <p class="oc-before">$4,400</p>
+            <p class="oc-after">$3,800</p>
+            <p class="oc-sub">Net saved after intervention cost</p>
+          </div>
+          <div class="outcome-cell">
+            <p class="oc-label">Time to Detection</p>
+            <p class="oc-before">4 days (manual)</p>
+            <p class="oc-after">19 min</p>
+            <p class="oc-sub">Acoustic + thermal AI</p>
+          </div>
+          <div class="outcome-cell">
+            <p class="oc-label">Pollination Season Impact</p>
+            <p class="oc-before">Lost</p>
+            <p class="oc-after">Preserved</p>
+            <p class="oc-sub">+$2,200 crop contribution</p>
+          </div>
+        </div>
+
+        <div class="testimonial">
+          <p class="testi-text">"Before Buzz, I lost 19% of my colonies last winter. I thought that was just the cost of doing this work. This year I'm at 4%. That difference isn't luck — it's data. And it's bees that are still alive."</p>
+          <p class="testi-attr">— SARAH OKONKWO · VALLEY RIDGE FARMS · 847 HIVES · WILLAMETTE VALLEY, OR</p>
+        </div>
+
+        <div class="panel-next">
+          <button class="next-btn finish" onclick="document.getElementById('roi').scrollIntoView({behavior:'smooth'})">Calculate your own impact ↓</button>
+        </div>
+      </div>
+
+    </div><!-- /exp-main -->
+  </div><!-- /exp-scene -->
+</div>
+
+<script>
+let currentStep = 0;
+const totalSteps = 5;
+
+function goStep(n) {
+  // Deactivate current
+  document.getElementById('panel-' + currentStep).classList.remove('active');
+  document.getElementById('sbtn-' + currentStep).classList.remove('active');
+
+  // Mark previous as done
+  if (n > currentStep) {
+    for (let i = 0; i < n; i++) {
+      document.getElementById('sbtn-' + i).classList.add('done');
+    }
+  }
+
+  currentStep = n;
+
+  // Activate new
+  document.getElementById('panel-' + n).classList.add('active');
+  document.getElementById('sbtn-' + n).classList.add('active');
+  document.getElementById('sbtn-' + n).classList.remove('done');
+
+  // Update progress bar
+  const pct = Math.round(((n + 1) / totalSteps) * 100);
+  document.getElementById('exp-progress').style.width = pct + '%';
+}
+</script>
+</section>
+
+<!-- WIN-WIN-WIN -->
+<section id="mission" class="section-wrap roi-section">
+  <div class="inner">
+    <p class="section-tag">The Triple Win</p>
+    <h2 class="section-h">Good for the <em>bees.</em><br>Good for the <span class="gr">planet.</span><br>Good for the <em>bottom line.</em></h2>
+
+    <div class="triple-win">
+      <div class="win-card">
+        <span class="win-icon">🐝</span>
+        <h3 class="win-title">Save the Bees</h3>
+        <p class="win-body">Every monitored colony is a colony with a fighting chance. Early warnings save hives. Pesticide maps change behavior. Habitat credits restore what was lost. The data doesn't just describe decline — it reverses it.</p>
+        <p class="win-metric">TARGET: 1M additional colonies protected by 2030</p>
+      </div>
+      <div class="win-card">
+        <span class="win-icon">💰</span>
+        <h3 class="win-title">Save the Money</h3>
+        <p class="win-body">Colony loss costs the global agriculture industry $24B annually. Buzz clients see 3× ROI through reduced losses, optimized pollination contracts, and yield uplifts. What's good for bees is measurably good for business.</p>
+        <p class="win-metric">AVG CLIENT SAVINGS: $2.3M / YEAR</p>
+      </div>
+      <div class="win-card" style="border:none">
+        <span class="win-icon">🌍</span>
+        <h3 class="win-title">Save the System</h3>
+        <p class="win-body">35% of global food production depends on pollinators. Protecting bees isn't an environmental cause — it's critical infrastructure maintenance. Buzz makes that case in language every boardroom understands: dollars and data.</p>
+        <p class="win-metric">$577B IN CROP VALUE PROTECTED</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROI CALCULATOR -->
+<section id="roi" class="section-wrap section-bg">
+  <div class="inner">
+    <p class="section-tag">ROI Calculator</p>
+    <h2 class="section-h">Your numbers.<br><em>Your case.</em></h2>
+    <p class="section-p">Enter your operation details and see the economic impact of Buzz on your business — and on your local bee population.</p>
+
+    <div class="roi-calc">
+      <p class="roi-title">▸ &nbsp; Enterprise Impact Estimator</p>
+      <div class="roi-inputs">
+        <div class="roi-input-group">
+          <label>Number of Hives</label>
+          <input type="number" id="ri-hives" value="500" min="1" oninput="calcROI()">
+        </div>
+        <div class="roi-input-group">
+          <label>Industry</label>
+          <select id="ri-industry" onchange="calcROI()">
+            <option value="apiary">Commercial Apiary</option>
+            <option value="farm">Agriculture / Farming</option>
+            <option value="food">Food & Beverage</option>
+            <option value="agtech">AgTech / Research</option>
+          </select>
+        </div>
+        <div class="roi-input-group">
+          <label>Annual Crop Value ($)</label>
+          <input type="number" id="ri-crop" value="5000000" min="0" oninput="calcROI()">
+        </div>
+        <div class="roi-input-group">
+          <label>Current Colony Loss Rate (%)</label>
+          <input type="number" id="ri-loss" value="30" min="0" max="100" oninput="calcROI()">
+        </div>
+      </div>
+      <div class="roi-output">
+        <div class="roi-out-cell">
+          <p class="roi-out-label">Colonies Saved / Year</p>
+          <p class="roi-out-value" id="ro-colonies">—</p>
+        </div>
+        <div class="roi-out-cell">
+          <p class="roi-out-label">Est. Annual Savings</p>
+          <p class="roi-out-value" id="ro-savings">—</p>
+        </div>
+        <div class="roi-out-cell">
+          <p class="roi-out-label">Yield Uplift Value</p>
+          <p class="roi-out-value" id="ro-yield">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="closing-section section-wrap">
+  <div class="closing-inner">
+    <p class="section-tag" style="text-align:center">The Mission</p>
+    <h2 class="closing-big">
+      One platform.<br>
+      <em>Two extinctions</em><br>
+      <span class="gr">prevented.</span>
+    </h2>
+    <p class="closing-p">
+      The extinction of the bee. And the extinction of the enterprises that didn't see it coming.<br>
+      Buzz gives you the data to prevent both — at the same time.
+    </p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary">Start Free Trial</button>
+      <button class="btn-ghost">Download Report</button>
+    </div>
+    <p class="footer-mono">⬡ &nbsp; BUZZ · BEE INTELLIGENCE PLATFORM · EST. 2025 · 1% FOR POLLINATORS</p>
+  </div>
+</div>
+
+<!-- THREE.JS GLOBE WITH BEE FLIGHT PATHS -->
+<script>
+(function(){
+  const canvas = document.getElementById('globe-canvas');
+  const W = window.innerWidth, H = window.innerHeight;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, W/H, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000000, 0);
+  camera.position.set(0, 2, 18);
+  camera.lookAt(0,0,0);
+
+  // Ambient + directional light
+  scene.add(new THREE.AmbientLight(0xffeedd, 0.4));
+  const sun = new THREE.DirectionalLight(0xF5A623, 0.8);
+  sun.position.set(5, 8, 6);
+  scene.add(sun);
+
+  // ── GLOBE ──
+  const globeGeo = new THREE.SphereGeometry(5, 64, 64);
+  const globeMat = new THREE.MeshPhongMaterial({
+    color: 0x1a2d0e,
+    emissive: 0x0a1506,
+    specular: 0x2d5016,
+    shininess: 8,
+    transparent: true,
+    opacity: 0.82,
+    wireframe: false
+  });
+  const globe = new THREE.Mesh(globeGeo, globeMat);
+  scene.add(globe);
+
+  // Globe wireframe (latitude/longitude lines)
+  const wireGeo = new THREE.SphereGeometry(5.01, 24, 16);
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: 0x2d5016,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.18
+  });
+  scene.add(new THREE.Mesh(wireGeo, wireMat));
+
+  // Atmosphere glow
+  const atmGeo = new THREE.SphereGeometry(5.4, 32, 32);
+  const atmMat = new THREE.MeshBasicMaterial({
+    color: 0x4A7C2F,
+    transparent: true,
+    opacity: 0.08,
+    side: THREE.BackSide
+  });
+  scene.add(new THREE.Mesh(atmGeo, atmMat));
+
+  // ── HIVE NODES on globe surface ──
+  const hivePositions = [];
+  const hiveMeshes = [];
+  const hiveCount = 40;
+
+  function latLonToVec3(lat, lon, r){
+    const phi = (90 - lat) * Math.PI/180;
+    const theta = (lon + 180) * Math.PI/180;
+    return new THREE.Vector3(
+      -r * Math.sin(phi) * Math.cos(theta),
+       r * Math.cos(phi),
+       r * Math.sin(phi) * Math.sin(theta)
+    );
+  }
+
+  // Realistic-ish distribution weighted toward landmasses
+  const hiveLocations = [
+    [51.5,-0.1],[48.8,2.3],[52.5,13.4],[41.9,12.5],[40.4,-3.7],
+    [55.7,37.6],[59.9,30.3],[40.7,-74],[34.0,-118],[47.6,-122],
+    [43.6,-79.4],[19.4,-99.1],[-33.8,151.2],[-37.8,144.9],[35.6,139.7],
+    [31.2,121.4],[28.6,77.2],[1.3,103.8],[30.0,31.2],[6.4,3.4],
+    [45.5,-73.5],[39.9,116.4],[55.6,37.6],[25.0,55.0],[64.1,-21.9],
+    [-22.9,-43.2],[-12.0,-77.0],[4.7,-74.1],[33.9,35.5],[24.7,46.7],
+    [37.5,127.0],[13.7,100.5],[-1.3,36.8],[9.1,7.4],[36.7,3.2],
+    [45.8,15.9],[47.5,19.0],[50.4,30.5],[41.0,28.9],[38.7,-9.1]
+  ];
+
+  hiveLocations.forEach((ll, i) => {
+    const pos = latLonToVec3(ll[0], ll[1], 5.08);
+    hivePositions.push(pos);
+    const healthy = Math.random() > 0.25;
+    const geo = new THREE.SphereGeometry(0.06, 8, 8);
+    const mat = new THREE.MeshBasicMaterial({
+      color: healthy ? 0x5EE87A : 0xF5A623,
+      transparent: true,
+      opacity: 0.85
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.copy(pos);
+    scene.add(mesh);
+    hiveMeshes.push({ mesh, healthy, phase: Math.random()*Math.PI*2 });
+  });
+
+  // ── FLIGHT PATH ARCS ──
+  function makeArc(p1, p2, color, opacity){
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    const height = 1.2 + Math.random() * 0.8;
+    mid.normalize().multiplyScalar(5.08 + height);
+    const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+    const pts = curve.getPoints(40);
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({color, transparent:true, opacity});
+    return new THREE.Line(geo, mat);
+  }
+
+  // Connect random pairs — bee flight routes
+  const arcPairs = [];
+  for(let i = 0; i < 22; i++){
+    const a = Math.floor(Math.random()*hiveCount);
+    let b = Math.floor(Math.random()*hiveCount);
+    while(b===a) b = Math.floor(Math.random()*hiveCount);
+    const arc = makeArc(hivePositions[a], hivePositions[b], 0xF5A623, 0.12);
+    scene.add(arc);
+    arcPairs.push({a, b, arc});
+  }
+
+  // ── TRAVELING BEES (particles on arcs) ──
+  const beeCount = 60;
+  const beeGeo = new THREE.BufferGeometry();
+  const beePos = new Float32Array(beeCount * 3);
+  const beeData = [];
+
+  for(let i = 0; i < beeCount; i++){
+    const a = Math.floor(Math.random()*hiveCount);
+    let b = Math.floor(Math.random()*hiveCount);
+    while(b===a) b = Math.floor(Math.random()*hiveCount);
+    const mid = hivePositions[a].clone().add(hivePositions[b]).multiplyScalar(0.5);
+    const h = 1.2 + Math.random()*0.8;
+    mid.normalize().multiplyScalar(5.08+h);
+    beeData.push({
+      from: hivePositions[a], ctrl: mid, to: hivePositions[b],
+      t: Math.random(),
+      speed: 0.0015 + Math.random()*0.003
+    });
+    beePos[i*3]=beePos[i*3+1]=beePos[i*3+2]=0;
+  }
+
+  beeGeo.setAttribute('position', new THREE.BufferAttribute(beePos,3));
+  const beeMat = new THREE.PointsMaterial({
+    color: 0xF5A623,
+    size: 0.1,
+    transparent: true,
+    opacity: 0.9,
+    sizeAttenuation: true
+  });
+  scene.add(new THREE.Points(beeGeo, beeMat));
+
+  // Bezier helper
+  function bezier(p0,p1,p2,t){
+    const a = p0.clone().lerp(p1,t);
+    const b = p1.clone().lerp(p2,t);
+    return a.lerp(b,t);
+  }
+
+  // Pollen particles floating
+  const pollenGeo = new THREE.BufferGeometry();
+  const pollenPos = new Float32Array(300*3);
+  for(let i=0;i<300;i++){
+    const r = 5.2 + Math.random()*2;
+    const theta = Math.random()*Math.PI*2;
+    const phi = Math.acos(2*Math.random()-1);
+    pollenPos[i*3]   = r*Math.sin(phi)*Math.cos(theta);
+    pollenPos[i*3+1] = r*Math.sin(phi)*Math.sin(theta);
+    pollenPos[i*3+2] = r*Math.cos(phi);
+  }
+  pollenGeo.setAttribute('position', new THREE.BufferAttribute(pollenPos,3));
+  const pollenMat = new THREE.PointsMaterial({
+    color: 0xE8D44D, size:0.03, transparent:true, opacity:0.4, sizeAttenuation:true
+  });
+  scene.add(new THREE.Points(pollenGeo, pollenMat));
+
+  // ── ANIMATE ──
+  let t = 0;
+  let scrollY = 0;
+  window.addEventListener('scroll',()=>{ scrollY=window.scrollY; });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.004;
+
+    // Globe slow rotation
+    globe.rotation.y = t * 0.06;
+    // Sync wireframe
+    scene.children[1].rotation.y = globe.rotation.y;
+
+    // Camera breathe + scroll parallax
+    camera.position.x = Math.sin(t*0.2)*1.2;
+    camera.position.y = 2 + Math.cos(t*0.15)*0.5 - scrollY*0.001;
+    camera.lookAt(0, scrollY*0.001, 0);
+
+    // Node pulse
+    hiveMeshes.forEach(({mesh, healthy, phase},i)=>{
+      const p = 0.85 + 0.2*Math.sin(t*1.5+phase);
+      mesh.scale.setScalar(p);
+      // Sync to globe rotation
+      const orig = hiveLocations[i];
+      const base = latLonToVec3(orig[0], orig[1], 5.08);
+      base.applyAxisAngle(new THREE.Vector3(0,1,0), globe.rotation.y);
+      mesh.position.copy(base);
+    });
+
+    // Bees travel
+    const bp = beeGeo.attributes.position.array;
+    beeData.forEach((d,i)=>{
+      d.t += d.speed;
+      if(d.t>=1){
+        d.t=0;
+        const na = Math.floor(Math.random()*hiveCount);
+        let nb = Math.floor(Math.random()*hiveCount);
+        while(nb===na) nb=Math.floor(Math.random()*hiveCount);
+        d.from = hivePositions[na].clone();
+        d.to = hivePositions[nb].clone();
+        const m = d.from.clone().add(d.to).multiplyScalar(0.5);
+        m.normalize().multiplyScalar(5.08+1.2+Math.random()*0.8);
+        d.ctrl = m;
+      }
+      const p = bezier(d.from, d.ctrl, d.to, d.t);
+      bp[i*3]=p.x; bp[i*3+1]=p.y; bp[i*3+2]=p.z;
+    });
+    beeGeo.attributes.position.needsUpdate=true;
+
+    // Pollen drift
+    pollenGeo.attributes.position.array.forEach((_,i)=>{
+      if(i%3===1) pollenGeo.attributes.position.array[i] += Math.sin(t+i)*0.001;
+    });
+    pollenGeo.attributes.position.needsUpdate=true;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+</script>
+
+<!-- ROI CALCULATOR LOGIC -->
+<script>
+function calcROI(){
+  const hives = parseInt(document.getElementById('ri-hives').value)||0;
+  const industry = document.getElementById('ri-industry').value;
+  const crop = parseInt(document.getElementById('ri-crop').value)||0;
+  const lossRate = parseInt(document.getElementById('ri-loss').value)||0;
+
+  // Cost per hive ~$800, Buzz reduces loss by 55%
+  const coloniesSaved = Math.round(hives * (lossRate/100) * 0.55);
+  const hiveSavings = coloniesSaved * 800;
+
+  // Yield uplift varies by industry
+  const yieldFactor = industry==='farm' ? 0.31 : industry==='food' ? 0.18 : industry==='apiary' ? 0.25 : 0.12;
+  const yieldValue = Math.round(crop * yieldFactor);
+
+  const totalSavings = hiveSavings + (industry==='apiary'?0:yieldValue*0.1);
+
+  document.getElementById('ro-colonies').textContent = coloniesSaved.toLocaleString();
+  document.getElementById('ro-savings').textContent  = '$'+Math.round(totalSavings).toLocaleString();
+  document.getElementById('ro-yield').textContent    = '+$'+yieldValue.toLocaleString();
+}
+calcROI();
+</script>
+
+</body>
+</html>

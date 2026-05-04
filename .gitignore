@@ -1,0 +1,11 @@
+# Local config
+.mcp.json
+.DS_Store
+
+# Internal workflow docs
+CLAUDE.md
+AGENT.md
+SKILL.md
+
+# Reference versions
+buzz-v2-mar24.html
