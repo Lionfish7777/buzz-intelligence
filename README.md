@@ -1,53 +1,83 @@
-# Buzz — The Bee Intelligence Platform
+# Buzz Intelligence
 
-> *Real-time colony health. Pollination analytics. Economic impact dashboards. Built for every enterprise that depends on — or has the power to protect — the world's most important insect.*
-
-Buzz is a full product concept and interactive landing page for a B2B intelligence platform serving the global bee economy. Six enterprise verticals. A live ROI calculator. A product walkthrough. And a Three.js globe with 40 geo-positioned hive nodes, animated bee particles, and bezier data arcs — all rendered in a single HTML file with zero build tools.
+We built Buzz Intelligence as a full product concept because we discovered that
+the global bee economy generates over $577B in agricultural value annually and no
+serious data platform existed for it. We built one. A live Three.js globe with a
+latitude and longitude accurate network of 40 hive nodes, an ROI calculator that
+makes the economic case immediately visible, and six enterprise verticals with
+tailored value propositions. This was our first time working with Three.js and we
+pushed it further than we expected.
 
 ---
 
 ## What It Is
 
-The bee economy generates over $577B in global agricultural value annually. Buzz is the data layer for it — colony health monitoring, pollination scheduling, pesticide impact analysis, and supply chain traceability, delivered as an enterprise SaaS platform.
+The bee economy generates over $577B in global agricultural value annually. Buzz
+is the data layer for it. Colony health monitoring, pollination scheduling,
+pesticide impact analysis, and supply chain traceability, delivered as an
+enterprise SaaS platform.
 
-This project is the complete product experience: marketing, concept design, and interactive demo, built from scratch in vanilla HTML/CSS/JavaScript.
+This project is the complete product experience. Marketing, concept design, and
+interactive demo, built from scratch in vanilla HTML, CSS, and JavaScript.
 
 ---
 
 ## Features
 
 **3D Globe Visualization**
-A full Three.js scene — rotating Earth with a lat/lon-accurate network of 40 hive nodes, glowing healthy/distressed status, animated bee particle swarms traveling bezier arcs between colonies, pollen particle field, and an atmospheric glow layer. No canvas library. No abstraction. Raw Three.js geometry, materials, and animation loop.
+A full Three.js scene. A rotating Earth with a latitude and longitude accurate
+network of 40 hive nodes, glowing healthy and distressed status indicators,
+animated bee particle swarms traveling bezier arcs between colonies, a pollen
+particle field, and an atmospheric glow layer. No canvas library. No abstraction.
+Raw Three.js geometry, materials, and animation loop.
 
 **Enterprise Sector Grid**
-Six verticals — Commercial Apiaries, Agriculture & Farming, Food & Beverage, AgTech & Research, Government & Policy, Conservation NGOs — each with a tailored value proposition and hover interaction.
+Six verticals: Commercial Apiaries, Agriculture and Farming, Food and Beverage,
+AgTech and Research, Government and Policy, and Conservation NGOs. Each with a
+tailored value proposition and hover interaction.
 
 **Dashboard Preview**
-A simulated real-time colony health dashboard with staggered row animations, health status indicators, mini sparkline charts, and a two-column layout demonstrating the product UI.
+A simulated real-time colony health dashboard with staggered row animations,
+health status indicators, mini sparkline charts, and a two-column layout
+demonstrating the product UI.
 
 **Interactive Product Walkthrough**
-A five-step panel system with progress tracking, narrative copy, hive detail views, and distress signal visualization — simulating an onboarding flow through the platform.
+A five-step panel system with progress tracking, narrative copy, hive detail
+views, and distress signal visualization. Simulating an onboarding flow through
+the platform.
 
 **ROI Calculator**
-Fully functional business logic. Users input hive count, industry type, crop value, and historical loss rate. The calculator returns colonies saved, hive cost savings, yield uplift, and projected annual ROI — all computed in real time.
+Fully functional business logic. Users input hive count, industry type, crop
+value, and historical loss rate. The calculator returns colonies saved, hive cost
+savings, yield uplift, and projected annual ROI. All computed in real time.
 
 **Design System**
-Built entirely with CSS custom properties — an `earth / honey / meadow` color palette, `Playfair Display` serif headings, `IBM Plex Mono` monospace accents, `IBM Plex Sans` body text, and a consistent spacing and typography scale across every section.
+Built entirely with CSS custom properties. An earth, honey, and meadow color
+palette, Playfair Display serif headings, IBM Plex Mono monospace accents, IBM
+Plex Sans body text, and a consistent spacing and typography scale across every
+section.
 
 ---
 
 ## Tech
 
-- **Three.js r128** — 3D globe, particle systems, bezier arcs, animation loop
-- **Vanilla HTML/CSS/JavaScript** — no framework, no build step, no dependencies beyond Three.js CDN
-- **CSS custom properties** — full design token system: 10 named colors, consistent type scale, responsive grid
-- **Single-file architecture** — the entire application lives in `buzz-app.html`
+**Three.js r128.** 3D globe, particle systems, bezier arcs, animation loop.
+
+**Vanilla HTML, CSS, and JavaScript.** No framework, no build step, no
+dependencies beyond Three.js CDN.
+
+**CSS custom properties.** Full design token system with 10 named colors,
+consistent type scale, and responsive grid.
+
+**Single-file architecture.** The entire application lives in `buzz-app.html`.
 
 ---
 
 ## Architecture
 
-Everything in one file — by design. No bundler, no npm, no module graph. The constraint forces clarity: every line of CSS is intentional, every JavaScript function has a defined scope, and the rendering pipeline is completely transparent.
+Everything in one file, by design. No bundler, no npm, no module graph. The
+constraint forces clarity. Every line of CSS is intentional, every JavaScript
+function has a defined scope, and the rendering pipeline is completely transparent.
 
 ```
 buzz-app.html
@@ -74,7 +104,7 @@ No install. No server. Open the file.
 open buzz-app.html
 ```
 
-Or serve it locally:
+Or serve it locally
 
 ```bash
 npx serve .
@@ -86,13 +116,21 @@ npx serve .
 ## Design Decisions
 
 **Why single-file?**
-Speed, portability, and discipline. A single file can be dropped anywhere, opened by anyone, and demoed instantly. It also forces every CSS rule and JavaScript function to justify its existence — there is nowhere to hide complexity.
+Speed, portability, and discipline. A single file can be dropped anywhere, opened
+by anyone, and demoed instantly. It also forces every CSS rule and JavaScript
+function to justify its existence. There is nowhere to hide complexity.
 
 **Why Three.js for a landing page?**
-The globe *is* the product. Bee colonies are a global phenomenon — a static map or a stock photo would betray the scale of what Buzz is meant to represent. The animation makes the platform's scope immediate and visceral before a single word is read.
+The globe is the product. Bee colonies are a global phenomenon. A static map or a
+stock photo would betray the scale of what Buzz is meant to represent. The
+animation makes the platform's scope immediate and visceral before a single word
+is read.
 
 **Why Playfair + IBM Plex?**
-Playfair signals gravitas and craft — it belongs to the world of conservation, science, and long-horizon thinking. IBM Plex Mono grounds the data elements in technical credibility. Together they hold the tension between nature and enterprise that the product lives in.
+Playfair signals gravitas and craft. It belongs to the world of conservation,
+science, and long-horizon thinking. IBM Plex Mono grounds the data elements in
+technical credibility. Together they hold the tension between nature and enterprise
+that the product lives in.
 
 ---
 
