@@ -8,6 +8,10 @@ makes the economic case immediately visible, and six enterprise verticals with
 tailored value propositions. This was our first time working with Three.js and we
 pushed it further than we expected.
 
+## Live Demo
+
+https://buzz-intelligence-lionfish.netlify.app
+
 ---
 
 ## What It Is
