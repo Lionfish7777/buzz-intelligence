@@ -165,6 +165,17 @@ underneath all of it is always the same. Will this actually hold up?
 
 ---
 
+## Future Improvements
+
+We proved the concept and we are proud of what is live. The part that excites us most is what comes next.
+
+- Live hive telemetry. The globe renders simulated nodes right now. Connecting it to a real data source turns the visualization from a demonstration into infrastructure.
+- User accounts and saved calculations. Every session starts over today. Persistence makes the ROI calculator a real planning tool for the people who need it.
+- Deeper enterprise verticals. We built six. Government and conservation have different data needs than commercial apiaries and we want to go further into both.
+- Mobile layout. The globe scales. The dashboard preview and calculator need responsive work to hold up on smaller screens and we are going to give them that.
+
+---
+
 ## Status
 
 Public. Active development. Deployed to Netlify.
