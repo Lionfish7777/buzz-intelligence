@@ -12,6 +12,8 @@ pushed it further than we expected.
 
 https://buzz-intelligence-lionfish.netlify.app
 
+The full product experience. Everything runs in the browser. No setup required.
+
 ---
 
 ## What It Is
