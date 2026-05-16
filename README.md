@@ -28,7 +28,7 @@ pesticide impact analysis, and supply chain traceability, delivered as an
 enterprise SaaS platform.
 
 This project is the complete product experience. Marketing, concept design, and
-interactive demo, built from scratch in vanilla HTML, CSS, and JavaScript.
+interactive demo, built in HTML, CSS, and JavaScript.
 
 ---
 
@@ -73,7 +73,7 @@ section.
 
 **Three.js r128.** 3D globe, particle systems, bezier arcs, animation loop.
 
-**Vanilla HTML, CSS, and JavaScript.** No framework, no build step, no
+**HTML, CSS, and JavaScript.** No framework, no build step, no
 dependencies beyond Three.js CDN.
 
 **CSS custom properties.** Full design token system with 10 named colors,
@@ -144,8 +144,29 @@ that the product lives in.
 
 ---
 
+## What We Learned
+
+This was our first time working with Three.js. We built a production quality 3D
+globe anyway. That is how we approach everything we do not know yet. The only
+way to understand something is to push it until you see where the edges are.
+
+Raw geometry, materials, an animation loop, bezier arcs, a particle system, and
+an atmospheric glow layer. No abstraction over the renderer. No canvas library.
+Every line was deliberate because we had to understand what it was doing before
+we could write the next one. We are newer to this field and we bring genuine
+curiosity and the discipline to work through hard things. This project is proof
+of that.
+
+The single file constraint and the ROI calculator taught us the same thing from
+different directions. When everything lives in one file there is nowhere to hide
+complexity. When you build a business case calculator you cannot approximate the
+math. Every rule has to earn its place. Every output has to be real. The standard
+underneath all of it is always the same. Will this actually hold up?
+
+---
+
 ## Status
 
-Active development. Private.
+Public. Active development. Deployed to Netlify.
 
 ---
