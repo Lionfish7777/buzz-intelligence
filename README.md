@@ -14,6 +14,10 @@ https://buzz-intelligence-lionfish.netlify.app
 
 The full product experience. Everything runs in the browser. No setup required.
 
+## Screenshots
+
+![Buzz Intelligence](screenshots/demo.png)
+
 ---
 
 ## What It Is
